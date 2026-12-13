@@ -18,22 +18,20 @@ def main(page: ft.Page):
         ft.dropdown.Option("70", "70% (فرص قوية - موصى به)"),
         ft.dropdown.Option("85", "85% (فرص ذهبية فقط)")
     ], border_radius=10)
-    filter_sw = ft.Switch(label="حظر السوق المتذبذب/الميت", value=True, active_color=ft.colors.CYAN_400)
+    filter_sw = ft.Switch(label="حظر السوق المتذبذب/الميت", value=True, active_color=ft.Colors.CYAN_400)
 
     assets = ["EURUSD_otc", "GBPUSD_otc", "USDJPY_otc", "AUDCAD_otc", "EURJPY_otc", "EURUSD", "GBPUSD"]
     cbs = [ft.Checkbox(label=a, value=(i < 3)) for i, a in enumerate(assets)]
-    status_txt = ft.Text("الحالة: متوقف ⏸️", size=14, color=ft.colors.AMBER_400, weight="bold")
-    timer_txt = ft.Text("التوقيت: --:--:--", size=13, color=ft.colors.GREY_300)
+    status_txt = ft.Text("الحالة: متوقف ⏸️", size=14, color=ft.Colors.AMBER_400, weight="bold")
+    timer_txt = ft.Text("التوقيت: --:--:--", size=13, color=ft.Colors.GREY_300)
     hist_col = ft.Column(spacing=4)
 
     card = ft.Container(
         content=ft.Column([
             ft.Text("📡 في انتظار الفحص عند الثانية 40...", size=15, weight="bold"),
-            ft.Text("تحليل الشموع اليابانية + المؤشرات قبل 20 ثانية", size=12, color=ft.colors.GREY_300)
-        ]), padding=16, border_radius=12, bgcolor=ft.colors.BLUE_GREY_900, width=float("inf")
+            ft.Text("تحليل الشموع اليابانية + المؤشرات قبل 20 ثانية", size=12, color=ft.Colors.GREY_300)
+        ]), padding=16, border_radius=12, bgcolor=ft.Colors.BLUE_GREY_900, width=float("inf")
     )
-    beep = ft.Audio(src="https://google.com", autoplay=False)
-    page.overlay.append(beep)
 
     def ema(vals, p):
         k = 2 / (p + 1)
@@ -115,12 +113,11 @@ def main(page: ft.Page):
         req = int(min_score.value)
         last_m = -1
         uri = "wss://https://qxbroker.com"
-        headers = {"Origin": "https://qxbroker.com", "User-Agent": "Mozilla/5.0"}
 
         try:
-            async with websockets.connect(uri, extra_headers=headers) as ws:
+            async with websockets.connect(uri, origin="https://qxbroker.com") as ws:
                 await ws.send('42["authorization",{"session":"' + ssid_in.value.strip() + '","isDemo":1,"tournamentId":0}]')
-                status_txt.value, status_txt.color = "الحالة: متصل بالسيرفر اللحظي 🟢", ft.colors.GREEN_400
+                status_txt.value, status_txt.color = "الحالة: متصل بالسيرفر اللحظي 🟢", ft.Colors.GREEN_400
                 page.update()
 
                 for a in sel:
@@ -161,22 +158,21 @@ def main(page: ft.Page):
                                     top, best = s, (a, d, s, ms, cn, r)
                         if best:
                             a, d, s, ms, cn, r = best
-                            card.bgcolor = ft.colors.GREEN_900 if d == "CALL" else ft.colors.RED_900
+                            card.bgcolor = ft.Colors.GREEN_900 if d == "CALL" else ft.Colors.RED_900
                             card.content = ft.Column([
                                 ft.Text(f"{'🟢 صعود CALL' if d == 'CALL' else '🔴 هبوط PUT'} | {a} ({s}%)", size=18, weight="bold"),
-                                ft.Text(f"🕯️ {cn} | 🧭 {ms}", size=13, color=ft.colors.CYAN_200),
+                                ft.Text(f"🕯️ {cn} | 🧭 {ms}", size=13, color=ft.Colors.CYAN_200),
                                 ft.Text(f"✅ {' • '.join(r)}", size=11),
-                                ft.Text(f"⚡ ادخل مع بداية الشمعة القادمة (بعد {60 - now.second}ث)!", size=12, color=ft.colors.AMBER_300)
+                                ft.Text(f"⚡ ادخل مع بداية الشمعة القادمة (بعد {60 - now.second}ث)!", size=12, color=ft.Colors.AMBER_300)
                             ], spacing=3)
                             history.insert(0, f"[{now.strftime('%H:%M')}] {a} -> {d} ({s}%)")
                             if len(history) > 5: history.pop()
                             hist_col.controls = [ft.Text(i, size=12) for i in history]
-                            beep.play()
                             page.update()
         except Exception as ex:
             running = False
-            btn.text, btn.bgcolor = "🚀 تشغيل السكانر", ft.colors.CYAN_700
-            status_txt.value, status_txt.color = f"❌ خطأ اتصال: {str(ex)[:45]}", ft.colors.RED_400
+            btn.text, btn.bgcolor = "🚀 تشغيل السكانر", ft.Colors.CYAN_700
+            status_txt.value, status_txt.color = f"❌ خطأ: {str(ex)[:45]}", ft.Colors.RED_400
             page.update()
 
     def toggle(e):
@@ -185,13 +181,16 @@ def main(page: ft.Page):
             if not ssid_in.value:
                 status_txt.value = "⚠️ أدخل رمز الجلسة (SSID) أولاً!"; page.update(); return
             running = True
-            btn.text, btn.bgcolor = "🛑 إيقاف السكانر", ft.colors.RED_700
+            btn.text, btn.bgcolor = "🛑 إيقاف السكانر", ft.Colors.RED_700
             status_txt.value = "⏳ جاري الاتصال..."; page.update()
             page.run_task(ws_scanner)
         else:
             running = False
-            btn.text, btn.bgcolor = "🚀 تشغيل السكانر", ft.colors.CYAN_700
-            status_txt.value, status_txt.color = "الحالة: متوقف ⏸️", ft.colors.AMBER_400
+            btn.text, btn.bgcolor = "🚀 تشغيل السكانر", ft.Colors.CYAN_700
+            status_txt.value, status_txt.color = "الحالة: متوقف ⏸️", ft.Colors.AMBER_400
             page.update()
 
-    btn = ft.ElevatedButton("🚀 تشغيل السكانر", on_click=toggle, bgcolor=ft.colors.CYAN_700, color=ft.colors.WHITE, height=48, width=float("inf"))
+    btn = ft.ElevatedButton("🚀 تشغيل السكانر", on_click=toggle, bgcolor=ft.Colors.CYAN_700, color=ft.Colors.WHITE, height=48, width=float("inf"))
+    page.add(ft.Text("⚡ Quotex Pro Scanner M1", size=22, weight="bold", color=ft.Colors.CYAN_400), ssid_in, min_score, filter_sw, ft.Row(cbs, wrap=True), btn, status_txt, timer_txt, card, ft.Text("📜 آخر الإشارات:", weight="bold"), hist_col)
+
+ft.run(main)
