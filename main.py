@@ -53,7 +53,7 @@ def main(page: ft.Page):
         return "NONE", "شمعة عادية"
 
     def analyze(df):
-        for s in: df[f'e{s}'] = df['close'].ewm(span=s, adjust=False).mean()
+        for s in (9, 21, 50) : df[f'e{s}'] = df['close'].ewm(span=s, adjust=False).mean()
         d = df['close'].diff()
         df['rsi'] = 100 - (100 / (1 + (d.where(d > 0, 0).rolling(7).mean() / (-d.where(d < 0, 0)).rolling(7).mean())))
         sma, std = df['close'].rolling(20).mean(), df['close'].rolling(20).std()
