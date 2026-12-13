@@ -19,16 +19,15 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.3'
           channel: 'stable'
       - name: Install Flet
-        run: pip install flet==0.24.1
+        run: pip install --upgrade flet
       - name: Build APK
-        run: flet build apk --project quotex_scanner --org com.quotex.scanner --verbose
+        run: flet build apk --project quotex_scanner --org com.quotex.scanner --no-rich-output
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
