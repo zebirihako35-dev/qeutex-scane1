@@ -10,6 +10,10 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Accept Android Licenses
+        run: yes | sdkmanager --licenses || true
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -27,4 +31,3 @@ jobs:
         with:
           name: Quotex-Scanner-APK
           path: build/apk/*.apk
-          
