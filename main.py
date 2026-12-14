@@ -171,7 +171,8 @@ def main(page: ft.Page):
                             page.update()
         except Exception as ex:
             running = False
-            btn.text, btn.bgcolor = "🚀 تشغيل السكانر", ft.Colors.CYAN_700
+            btn.content = ft.Text("🚀 تشغيل السكانر")
+            btn.bgcolor = ft.Colors.CYAN_700
             status_txt.value, status_txt.color = f"❌ خطأ: {str(ex)[:45]}", ft.Colors.RED_400
             page.update()
 
@@ -181,16 +182,15 @@ def main(page: ft.Page):
             if not ssid_in.value:
                 status_txt.value = "⚠️ أدخل رمز الجلسة (SSID) أولاً!"; page.update(); return
             running = True
-            btn.text, btn.bgcolor = "🛑 إيقاف السكانر", ft.Colors.RED_700
+            btn.content = ft.Text("🛑 إيقاف السكانر")
+            btn.bgcolor = ft.Colors.RED_700
             status_txt.value = "⏳ جاري الاتصال..."; page.update()
             page.run_task(ws_scanner)
         else:
             running = False
-            btn.text, btn.bgcolor = "🚀 تشغيل السكانر", ft.Colors.CYAN_700
+            btn.content = ft.Text("🚀 تشغيل السكانر")
+            btn.bgcolor = ft.Colors.CYAN_700
             status_txt.value, status_txt.color = "الحالة: متوقف ⏸️", ft.Colors.AMBER_400
             page.update()
 
-    btn = ft.ElevatedButton("🚀 تشغيل السكانر", on_click=toggle, bgcolor=ft.Colors.CYAN_700, color=ft.Colors.WHITE, height=48, width=float("inf"))
-    page.add(ft.Text("⚡ Quotex Pro Scanner M1", size=22, weight="bold", color=ft.Colors.CYAN_400), ssid_in, min_score, filter_sw, ft.Row(cbs, wrap=True), btn, status_txt, timer_txt, card, ft.Text("📜 آخر الإشارات:", weight="bold"), hist_col)
-
-ft.run(main)
+    btn = ft.Button(content=ft.Text("🚀 تشغيل السكانر"), on_click=toggle, bgcolor=ft.Colors.CYAN_700, color=ft.Colors.WHITE, height=48, width=float("inf"))
